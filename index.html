@@ -2,528 +2,752 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>カタカナれんしゅう</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Kosugi Maru for kid-friendly textbook style rendering -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Kosugi+Maru&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>カタカナマスターへのみち</title>
   <style>
-    body {
-      font-family: 'Kosugi Maru', sans-serif;
-      touch-action: manipulation;
+    :root {
+      --primary-color: #ff6f61;
+      --secondary-color: #4ecdc4;
+      --accent-color: #ffe66d;
+      --bg-color: #f7f9fc;
+      --card-bg: #ffffff;
+      --text-color: #2c3e50;
+      --grid-line: #d1d8e0;
+    }
+
+    * {
+      box-sizing: border-box;
       user-select: none;
       -webkit-user-select: none;
+      touch-action: manipulation;
     }
 
-    /* カスタムスクロールバー */
-    .scrollbar-thin::-webkit-scrollbar {
-      height: 10px;
-    }
-    .scrollbar-thin::-webkit-scrollbar-track {
-      background: #f1f1f1;
-      border-radius: 10px;
-    }
-    .scrollbar-thin::-webkit-scrollbar-thumb {
-      background: #f59e0b;
-      border-radius: 10px;
-    }
-
-    /* キャンバスコンテナとマス目表示 */
-    .masu-box {
-      width: 200px;
-      height: 200px;
-      min-width: 200px;
-      min-height: 200px;
-      position: relative;
-      background-color: #ffffff;
-      border: 4px solid #3b82f6;
-      border-radius: 16px;
-      box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      overflow-x: hidden;
     }
 
-    /* 「田の字」の点線補助線 */
-    .masu-line-h {
-      position: absolute;
-      top: 50%;
-      left: 0;
+    /* 画面切り替え用のクラス */
+    .screen {
       width: 100%;
-      height: 0;
-      border-top: 2px dashed #93c5fd;
-      pointer-events: none;
+      max-width: 800px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      padding: 15px;
     }
-    .masu-line-v {
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* --- スタート画面 --- */
+    #start-screen {
+      justify-content: center;
+      min-height: 90vh;
+      text-align: center;
+    }
+
+    .title-card {
+      background: white;
+      border-radius: 32px;
+      padding: 40px 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .app-title {
+      font-size: 2.2rem;
+      color: var(--primary-color);
+      margin: 0;
+      font-weight: 900;
+      line-height: 1.3;
+      text-shadow: 2px 2px 0px #fff0f5;
+    }
+
+    .title-icon {
+      font-size: 6rem;
+      animation: float 3s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+
+    .btn-start {
+      background: linear-gradient(135deg, #ff6f61, #ff9ff3);
+      color: white;
+      font-size: 1.8rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 50px;
+      padding: 16px 48px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(255,111,97,0.4);
+      transition: all 0.2s;
+    }
+
+    .btn-start:active {
+      transform: scale(0.95);
+    }
+
+    /* --- メイン練習画面 --- */
+    header {
+      width: 100%;
+      background: white;
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-btns {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-top {
+      background: #eef2f7;
+      border: 2px solid #d1d8e0;
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-weight: bold;
+      color: #495057;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    .btn-stamp {
+      background: #fff0f5;
+      border: 2px solid #ffb6c1;
+      border-radius: 20px;
+      padding: 6px 14px;
+      font-weight: bold;
+      color: #d81b60;
+      cursor: pointer;
+      font-size: 0.95rem;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 24px;
+      padding: 15px;
+      width: 100%;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.06);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .word-info {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 10px;
+    }
+
+    .word-emoji {
+      font-size: 4rem;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.1));
+      animation: bounce 2s infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .btn-audio {
+      background: var(--secondary-color);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 50px;
+      height: 50px;
+      font-size: 1.5rem;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(78,205,196,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* 横スクロールマス目コンテナ */
+    .boxes-scroll-container {
+      width: 100%;
+      overflow-x: auto;
+      padding: 10px 5px 20px 5px;
+      display: flex;
+      justify-content: center;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .boxes-wrapper {
+      display: flex;
+      gap: 15px;
+      margin: 0 auto;
+    }
+
+    .box-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ひらがな表示 */
+    .hiragana-label {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #4834d4;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #eef2f7;
+      width: 100%;
+      border-radius: 10px;
+    }
+
+    /* カタカナ書き取りマス目（田の字） */
+    .canvas-container {
+      position: relative;
+      width: 160px;
+      height: 160px;
+      background: #ffffff;
+      border: 4px solid var(--secondary-color);
+      border-radius: 16px;
+      box-shadow: 0 6px 12px rgba(0,0,0,0.08);
+      touch-action: none;
+      overflow: hidden;
+    }
+
+    /* 田の字 補助線と部屋番号 */
+    .grid-lines {
       position: absolute;
       top: 0;
-      left: 50%;
-      width: 0;
+      left: 0;
+      width: 100%;
       height: 100%;
-      border-left: 2px dashed #93c5fd;
       pointer-events: none;
     }
 
-    /* 1, 2, 3, 4の部屋番号 */
+    .grid-line-v {
+      position: absolute;
+      left: 50%; top: 0; bottom: 0;
+      border-left: 2px dashed var(--grid-line);
+    }
+
+    .grid-line-h {
+      position: absolute;
+      top: 50%; left: 0; right: 0;
+      border-top: 2px dashed var(--grid-line);
+    }
+
     .room-number {
       position: absolute;
-      font-size: 14px;
+      font-size: 0.9rem;
       font-weight: bold;
-      color: #bfdbfe;
+      color: rgba(0, 0, 0, 0.18);
       pointer-events: none;
-      line-height: 1;
     }
-    .room-1 { top: 8px; left: 8px; }
-    .room-2 { top: 8px; right: 8px; }
-    .room-3 { bottom: 8px; left: 8px; }
-    .room-4 { bottom: 8px; right: 8px; }
+    .r1 { top: 6px; left: 8px; }
+    .r2 { top: 6px; right: 8px; }
+    .r3 { bottom: 6px; left: 8px; }
+    .r4 { bottom: 6px; right: 8px; }
 
     canvas {
       position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      border-radius: 12px;
-      z-index: 10;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
     }
 
-    /* 正解モーダル表示時のアニメーション */
-    @keyframes popIn {
-      0% { transform: scale(0.5); opacity: 0; }
-      70% { transform: scale(1.1); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
+    .guide-canvas {
+      z-index: 2;
+      pointer-events: none;
+      transition: opacity 1.5s ease-out;
     }
-    .maru-anim {
-      animation: popIn 0.4s ease-out forwards;
+
+    .draw-canvas {
+      z-index: 3;
+    }
+
+    /* マス下ヒントボタン */
+    .btn-hint {
+      background: #fff3bf;
+      border: 2px solid #ffd43b;
+      color: #d9480f;
+      border-radius: 20px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* 下部アクションエリア */
+    .action-area {
+      display: flex;
+      gap: 12px;
+      width: 100%;
+      max-width: 500px;
+      justify-content: center;
+      margin-top: 10px;
+    }
+
+    .btn-action {
+      flex: 1;
+      padding: 14px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-clear { background: #e9ecef; color: #495057; }
+    .btn-check { background: linear-gradient(135deg, #ff6f61, #ff9ff3); color: white; }
+    .btn-next { background: linear-gradient(135deg, #4ecdc4, #45aaf2); color: white; }
+
+    /* 正解オーバーレイ */
+    .overlay-result {
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(255, 255, 255, 0.92);
+      border-radius: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+
+    .overlay-result.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .maru-mark {
+      font-size: 7rem;
+      color: #ff4757;
+      animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .result-text {
+      font-size: 2rem;
+      font-weight: bold;
+      color: #ff4757;
+      margin-top: -10px;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0); }
+      100% { transform: scale(1); }
+    }
+
+    /* スタンプ帳モーダル */
+    .modal {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 200;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+
+    .modal.show {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-content {
+      background: white;
+      width: 90%;
+      max-width: 600px;
+      max-height: 80vh;
+      border-radius: 24px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .modal-header {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid #f0f0f0;
+      padding-bottom: 10px;
+      margin-bottom: 15px;
+    }
+
+    .modal-title {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: var(--primary-color);
+    }
+
+    .btn-close {
+      background: #f1f2f6;
+      border: none;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .stamp-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(70px, 1fr));
+      gap: 12px;
+      overflow-y: auto;
+      padding: 10px;
+    }
+
+    .stamp-item {
+      aspect-ratio: 1;
+      background: #f8f9fa;
+      border: 2px dashed #ced4da;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.5rem;
+    }
+
+    .stamp-item.acquired {
+      background: #fff9db;
+      border: 2px solid #ffe066;
+    }
+
+    .stamp-item.locked {
+      filter: grayscale(1);
+      opacity: 0.25;
     }
   </style>
 </head>
-<body class="bg-amber-50 min-h-screen flex flex-col text-gray-800">
+<body>
 
-  <!-- ヘッダー -->
-  <header class="bg-white border-b-4 border-yellow-400 p-3 shadow-sm sticky top-0 z-30">
-    <div class="max-w-4xl mx-auto flex items-center justify-between">
-      <div class="flex items-center space-x-2">
-        <span class="text-3xl">✏️</span>
-        <h1 class="text-xl md:text-2xl font-black text-amber-500 tracking-wider">
-          カタカナれんしゅう
-        </h1>
-      </div>
-      <div class="flex items-center space-x-2">
-        <!-- スタンプ帳ボタン -->
-        <button onclick="openStampModal()" class="bg-purple-500 hover:bg-purple-600 active:scale-95 text-white font-bold py-2 px-3 rounded-full shadow-md transition flex items-center space-x-1 text-sm md:text-base">
-          <span class="text-lg md:text-xl">💮</span>
-          <span id="stamp-count-badge">0 / 100</span>
-        </button>
-        <!-- 音声再生ボタン -->
-        <button id="speak-btn" onclick="speakCurrentWord()" class="bg-amber-400 hover:bg-amber-500 active:scale-95 text-white font-bold py-2 px-3 rounded-full shadow-md transition flex items-center space-x-1 text-sm md:text-base">
-          <span class="text-lg md:text-xl">🔊</span>
-          <span class="hidden sm:inline">きく</span>
-        </button>
-        <!-- 次の問題ボタン -->
-        <button onclick="nextProblem()" class="bg-blue-500 hover:bg-blue-600 active:scale-95 text-white font-bold py-2 px-3 rounded-full shadow-md transition flex items-center space-x-1 text-sm md:text-base">
-          <span>つぎへ</span>
-          <span class="text-lg md:text-xl">➡️</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- メインコンテンツ -->
-  <main class="flex-1 max-w-4xl w-full mx-auto p-4 flex flex-col items-center justify-start space-y-4">
-    
-    <!-- 単語カードエリア（イラストと問題） -->
-    <div class="w-full bg-white rounded-3xl p-4 md:p-6 shadow-md border-4 border-yellow-300 flex flex-col items-center relative overflow-hidden">
-      <div class="absolute top-2 right-4 text-xs font-bold text-gray-400" id="problem-progress">
-        もんだい 1 / 100
-      </div>
-
-      <div class="flex items-center justify-center space-x-4 my-2">
-        <!-- イラスト絵文字 -->
-        <div id="word-icon" class="text-7xl md:text-8xl filter drop-shadow-md transition-transform transform hover:scale-110">
-          🍎
-        </div>
-        <div>
-          <!-- ひらがなで読み表示 -->
-          <div id="word-hiragana" class="text-2xl md:text-3xl font-black text-amber-600 tracking-widest bg-amber-100 px-4 py-1 rounded-full text-center mb-1">
-            りんご
-          </div>
-          <!-- カタカナ隠し表示 -->
-          <div id="word-katakana-sub" class="text-sm font-bold text-gray-400 text-center">
-            （カタカナで かいてみよう！）
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- マス目書き取りエリア（横スクロール対応） -->
-    <div class="w-full bg-amber-100/70 rounded-3xl p-4 border-2 border-amber-200">
-      <p class="text-xs font-bold text-amber-800 mb-2 text-center">
-        👈 マスが はみでていたら、よこに スワイプ（スクロール）してね 👉
-      </p>
-
-      <div id="masu-container" class="flex overflow-x-auto space-x-6 p-4 justify-start sm:justify-center items-center scrollbar-thin">
-        <!-- JSで動的にマス（ひらがな標記＋書き順ヒントボタン付き）を自動生成 -->
-      </div>
-    </div>
-
-    <!-- アクションボタンエリア -->
-    <div class="w-full max-w-md flex justify-center space-x-4 my-2">
-      <button onclick="clearAllCanvases()" class="flex-1 bg-gray-200 hover:bg-gray-300 active:scale-95 text-gray-700 font-black py-3 px-6 rounded-2xl shadow-md border-b-4 border-gray-400 text-lg flex items-center justify-center space-x-2 transition">
-        <span class="text-2xl">🧹</span>
-        <span>ぜんぶけす</span>
-      </button>
-      <button onclick="checkAnswer()" class="flex-1 bg-emerald-500 hover:bg-emerald-600 active:scale-95 text-white font-black py-3 px-6 rounded-2xl shadow-lg border-b-4 border-emerald-700 text-lg flex items-center justify-center space-x-2 transition">
-        <span class="text-2xl">✅</span>
-        <span>できた！</span>
-      </button>
-    </div>
-
-  </main>
-
-  <!-- スタンプ帳モーダル -->
-  <div id="stamp-modal" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center hidden p-4">
-    <div class="bg-white rounded-3xl p-5 md:p-6 max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl border-4 border-purple-300">
-      <div class="flex justify-between items-center mb-4 border-b pb-3">
-        <h2 class="text-2xl font-black text-purple-600 flex items-center space-x-2">
-          <span>💮</span>
-          <span>あつめた スタンプ</span>
-        </h2>
-        <button onclick="closeStampModal()" class="text-gray-400 hover:text-gray-600 font-black text-2xl p-1">✕</button>
-      </div>
-      <p class="text-xs text-gray-500 font-bold mb-3">カタカナを かいて「できた！」を押すと スタンプが たまるよ！</p>
-      
-      <!-- スタンプ格子エリア -->
-      <div id="stamp-grid" class="flex-1 overflow-y-auto grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2 p-2 bg-purple-50 rounded-2xl border border-purple-100">
-        <!-- JSで動的生成 -->
-      </div>
-      
-      <button onclick="closeStampModal()" class="mt-4 w-full bg-purple-500 hover:bg-purple-600 text-white font-black py-3 rounded-xl shadow-md active:scale-95 transition">
-        とじる
-      </button>
+  <!-- 1. スタート画面 -->
+  <div class="screen active" id="start-screen">
+    <div class="title-card">
+      <div class="title-icon">✏️✨</div>
+      <h1 class="app-title">カタカナマスター<br>へのみち</h1>
+      <button class="btn-start" id="start-btn">🚀 スタート！</button>
     </div>
   </div>
 
-  <!-- 正解モーダル -->
-  <div id="success-overlay" class="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center hidden">
-    <div class="bg-white rounded-3xl p-8 max-w-xs w-full text-center shadow-2xl border-8 border-yellow-300 maru-anim flex flex-col items-center">
-      <div class="text-8xl mb-2">⭕</div>
-      <h2 class="text-3xl font-black text-emerald-500 mb-2">せいかい！</h2>
-      <div id="earned-stamp-preview" class="bg-amber-100 text-5xl p-3 rounded-full my-2 border-2 border-amber-300 animate-bounce">
-        🍎
+  <!-- 2. メイン練習画面 -->
+  <div class="screen" id="main-screen">
+    <header>
+      <button class="btn-top" id="top-btn">🏠 とっぷ</button>
+      <div class="header-btns">
+        <button class="btn-stamp" id="open-stamp-btn">
+          <span>💮</span> <span id="stamp-count">0 / 100</span>
+        </button>
       </div>
-      <p class="text-gray-600 font-bold mb-6">スタンプを ゲットしたよ！</p>
-      <button onclick="closeSuccessOverlay(); nextProblem();" class="w-full bg-amber-400 hover:bg-amber-500 text-white font-black py-3 px-6 rounded-full text-xl shadow-lg active:scale-95 transition border-b-4 border-amber-600">
-        つぎのもんだいへ 🚀
-      </button>
+    </header>
+
+    <main style="width:100%; display:flex; flex-direction:column; align-items:center;">
+      <div class="card" style="margin-top:15px;">
+        <div class="word-info">
+          <div class="word-emoji" id="word-emoji">🐱</div>
+          <button class="btn-audio" id="audio-btn">🔊</button>
+        </div>
+
+        <div class="boxes-scroll-container">
+          <div class="boxes-wrapper" id="boxes-wrapper"></div>
+        </div>
+
+        <div class="action-area">
+          <button class="btn-action btn-clear" id="clear-btn">🗑️ けす</button>
+          <button class="btn-action btn-check" id="check-btn">⭕ できた！</button>
+        </div>
+
+        <div class="overlay-result" id="result-overlay">
+          <div class="maru-mark">⭕</div>
+          <div class="result-text">せいかい！</div>
+          <button class="btn-action btn-next" id="next-btn" style="margin-top:20px; width:180px;">つぎへ ➔</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- スタンプ帳モーダル -->
+  <div class="modal" id="stamp-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <div class="modal-title">💮 あつめたスタンプ</div>
+        <button class="btn-close" id="close-stamp-btn">✕</button>
+      </div>
+      <div class="stamp-grid" id="stamp-grid"></div>
     </div>
   </div>
 
   <script>
-    // --- 100種類のカタカナ問題データ ---
-    const wordList = [
-      { katakana: "リンゴ", hiragana: "りんご", icon: "🍎" },
-      { katakana: "バナナ", hiragana: "ばなな", icon: "🍌" },
-      { katakana: "イチゴ", hiragana: "いちご", icon: "🍓" },
-      { katakana: "ブドウ", hiragana: "ぶどう", icon: "🍇" },
-      { katakana: "メロン", hiragana: "めろん", icon: "🍈" },
-      { katakana: "スイカ", hiragana: "すいか", icon: "🍉" },
-      { katakana: "レモン", hiragana: "れもん", icon: "🍋" },
-      { katakana: "オレンジ", hiragana: "おれんじ", icon: "🍊" },
-      { katakana: "パイナップル", hiragana: "ぱいなっぷる", icon: "🍍" },
-      { katakana: "モモ", hiragana: "もも", icon: "🍑" },
-      { katakana: "チェリー", hiragana: "ちぇりー", icon: "🍒" },
-      { katakana: "キウイ", hiragana: "きうい", icon: "🥝" },
-      { katakana: "トマト", hiragana: "とまと", icon: "🍅" },
-      { katakana: "キャベツ", hiragana: "きゃべつ", icon: "🥬" },
-      { katakana: "ナス", hiragana: "なす", icon: "🍆" },
-      { katakana: "ピーマン", hiragana: "ぴーまん", icon: "🫑" },
-      { katakana: "ニンジン", hiragana: "にんじん", icon: "🥕" },
-      { katakana: "トウモロコシ", hiragana: "とうもろこし", icon: "🌽" },
-      { katakana: "キノコ", hiragana: "きのこ", icon: "🍄" },
-      { katakana: "パン", hiragana: "ぱん", icon: "🍞" },
-      { katakana: "ケーキ", hiragana: "けーき", icon: "🍰" },
-      { katakana: "ドーナツ", hiragana: "どーなつ", icon: "🍩" },
-      { katakana: "キャンディ", hiragana: "きゃんでぃ", icon: "🍬" },
-      { katakana: "チョコレート", hiragana: "ちょこれーと", icon: "🍫" },
-      { katakana: "アイス", hiragana: "あいす", icon: "🍨" },
-      { katakana: "クッキー", hiragana: "くっきー", icon: "🍪" },
-      { katakana: "プリン", hiragana: "ぷりん", icon: "🍮" },
-      { katakana: "ジュース", hiragana: "じゅーす", icon: "🧃" },
-      { katakana: "ミルク", hiragana: "みるく", icon: "🥛" },
-      { katakana: "スープ", hiragana: "すーぷ", icon: "🍲" },
-      { katakana: "ピザ", hiragana: "ぴざ", icon: "🍕" },
-      { katakana: "バーガー", hiragana: "ばーがー", icon: "🍔" },
-      { katakana: "ポテト", hiragana: "ぽてと", icon: "🍟" },
-      { katakana: "ラーメン", hiragana: "らーめん", icon: "🍜" },
-      { katakana: "カレー", hiragana: "かれー", icon: "🍛" },
-      { katakana: "イヌ", hiragana: "いぬ", icon: "🐶" },
-      { katakana: "ネコ", hiragana: "ねこ", icon: "🐱" },
-      { katakana: "ライオン", hiragana: "らいおん", icon: "🦁" },
-      { katakana: "トラ", hiragana: "とら", icon: "🐯" },
-      { katakana: "ゾウ", hiragana: "ぞう", icon: "🐘" },
-      { katakana: "キリン", hiragana: "きりん", icon: "🦒" },
-      { katakana: "シマウマ", hiragana: "しまうま", icon: "🦓" },
-      { katakana: "ゴリラ", hiragana: "ごりら", icon: "🦍" },
-      { katakana: "コアラ", hiragana: "こあら", icon: "🐨" },
-      { katakana: "パンダ", hiragana: "ぱんだ", icon: "🐼" },
-      { katakana: "ウサギ", hiragana: "うさぎ", icon: "🐰" },
-      { katakana: "リス", hiragana: "りす", icon: "🐿️" },
-      { katakana: "ハムスター", hiragana: "はむすたー", icon: "🐹" },
-      { katakana: "ペンギン", hiragana: "ぺんぎん", icon: "🐧" },
-      { katakana: "イルカ", hiragana: "いるか", icon: "🐬" },
-      { katakana: "クジラ", hiragana: "くじら", icon: "🐳" },
-      { katakana: "サメ", hiragana: "さめ", icon: "🦈" },
-      { katakana: "カメ", hiragana: "かめ", icon: "🐢" },
-      { katakana: "カエル", hiragana: "かえる", icon: "🐸" },
-      { katakana: "フラミンゴ", hiragana: "ふらみんご", icon: "🦩" },
-      { katakana: "ワニ", hiragana: "わに", icon: "🐊" },
-      { katakana: "カンガルー", hiragana: "かんがるー", icon: "🦘" },
-      { katakana: "ラクダ", hiragana: "くだ", icon: "🐪" },
-      { katakana: "ヒヨコ", hiragana: "ひよこ", icon: "🐥" },
-      { katakana: "オウム", hiragana: "おうむ", icon: "🦜" },
-      { katakana: "バス", hiragana: "ばす", icon: "🚌" },
-      { katakana: "タクシー", hiragana: "たくしー", icon: "🚕" },
-      { katakana: "トラック", hiragana: "とらっく", icon: "🚚" },
-      { katakana: "パトカー", hiragana: "ぱとかー", icon: "🚓" },
-      { katakana: "ショベルカー", hiragana: "しょべるかー", icon: "🚜" },
-      { katakana: "バイク", hiragana: "ばいく", icon: "🏍️" },
-      { katakana: "ヘリコプター", hiragana: "へりこぷたー", icon: "🚁" },
-      { katakana: "ロケット", hiragana: "ろけっと", icon: "🚀" },
-      { katakana: "ヨット", hiragana: "よっと", icon: "⛵" },
-      { katakana: "カヌー", hiragana: "かのー", icon: "🛶" },
-      { katakana: "カメラ", hiragana: "かめら", icon: "📷" },
-      { katakana: "テレビ", hiragana: "てれび", icon: "📺" },
-      { katakana: "ラジオ", hiragana: "らじお", icon: "📻" },
-      { katakana: "ピアノ", hiragana: "ぴあの", icon: "🎹" },
-      { katakana: "ギター", hiragana: "ぎたー", icon: "🎸" },
-      { katakana: "トランペット", hiragana: "とらんぺっと", icon: "🎺" },
-      { katakana: "ドラム", hiragana: "どらむ", icon: "🥁" },
-      { katakana: "バイオリン", hiragana: "ばいおりん", icon: "🎻" },
-      { katakana: "ノート", hiragana: "のーと", icon: "📓" },
-      { katakana: "ペン", hiragana: "ぺん", icon: "🖊️" },
-      { katakana: "ハサミ", hiragana: "はさみ", icon: "✂️" },
-      { katakana: "ホッチキス", hiragana: "ほっちきす", icon: "📌" },
-      { katakana: "クリップ", hiragana: "くりっぷ", icon: "📎" },
-      { katakana: "バッグ", hiragana: "ばっぐ", icon: "🎒" },
-      { katakana: "キャップ", hiragana: "きゃっぷ", icon: "🧢" },
-      { katakana: "シャツ", hiragana: "しゃつ", icon: "👕" },
-      { katakana: "ブーツ", hiragana: "ぶーつ", icon: "👢" },
-      { katakana: "サンダル", hiragana: "さんだる", icon: "👡" },
-      { katakana: "メガネ", hiragana: "めがね", icon: "👓" },
-      { katakana: "リング", hiragana: "りんぐ", icon: "💍" },
-      { katakana: "クラウン", hiragana: "くらうん", icon: "👑" },
-      { katakana: "サッカー", hiragana: "さっかー", icon: "⚽" },
-      { katakana: "テニス", hiragana: "てにす", icon: "🎾" },
-      { katakana: "スキー", hiragana: "すきー", icon: "🎿" },
-      { katakana: "メダル", hiragana: "めだる", icon: "🏅" },
-      { katakana: "トロフィー", hiragana: "とろふぃー", icon: "🏆" },
-      { katakana: "ロボット", hiragana: "ろぼっと", icon: "🤖" },
-      { katakana: "プレゼント", hiragana: "ぷれぜんと", icon: "🎁" },
-      { katakana: "バルーン", hiragana: "ばるーん", icon: "🎈" },
-      { katakana: "ダイヤモンド", hiragana: "だいやもんど", icon: "💎" }
+    // 100種類のカタカナ単語データ
+    const WORD_LIST = [
+      { emoji: "🐱", hira: "ねこ", kata: "ネコ" },
+      { emoji: "🐶", hira: "いぬ", kata: "イヌ" },
+      { emoji: "🐰", hira: "うさぎ", kata: "ウサギ" },
+      { emoji: "🦁", hira: "らいおん", kata: "ライオン" },
+      { emoji: "🐼", hira: "ぱんだ", kata: "パンダ" },
+      { emoji: "🐘", hira: "ぞう", kata: "ゾウ" },
+      { emoji: "🐵", hira: "さる", kata: "サル" },
+      { emoji: "🦒", hira: "きりん", kata: "キリン" },
+      { emoji: "🐧", hira: "ぺんぎん", kata: "ペンギン" },
+      { emoji: "🍎", hira: "りんご", kata: "リンゴ" },
+      { emoji: "🍌", hira: "ばなな", kata: "バナナ" },
+      { emoji: "🍓", hira: "いちご", kata: "イチゴ" },
+      { emoji: "🍇", hira: "ぶどう", kata: "ブドウ" },
+      { emoji: "🍊", hira: "みかん", kata: "ミカン" },
+      { emoji: "🍉", hira: "すいか", kata: "スイカ" },
+      { emoji: "🍰", hira: "けーき", kata: "ケーキ" },
+      { emoji: "🍮", hira: "ぷりん", kata: "プリン" },
+      { emoji: "🍞", hira: "ぱん", kata: "パン" },
+      { emoji: "🍕", hira: "ぴざ", kata: "ピザ" },
+      { emoji: "🚗", hira: "くるま", kata: "クルマ" },
+      { emoji: "🚌", hira: "ばす", kata: "バス" },
+      { emoji: "🚕", hira: "たくしー", kata: "タクシー" },
+      { emoji: "✈️", hira: "ひこうき", kata: "ヒコウキ" },
+      { emoji: "🚀", hira: "ろけっと", kata: "ロケット" },
+      { emoji: "🚢", hira: "ふね", kata: "フネ" },
+      { emoji: "🚃", hira: "でんしゃ", kata: "デンシャ" },
+      { emoji: "⚽", hira: "さっかー", kata: "サッカー" },
+      { emoji: "🏀", hira: "ばすけ", kata: "バスケ" },
+      { emoji: "🎹", hira: "ぴあの", kata: "ピアノ" },
+      { emoji: "🎸", hira: "ぎたー", kata: "ギター" },
+      { emoji: "🎺", hira: "らっぱ", kata: "ラッパ" },
+      { emoji: "📷", hira: "かめら", kata: "カメラ" },
+      { emoji: "📺", hira: "てれび", kata: "テレビ" },
+      { emoji: "📻", hira: "らじお", kata: "ラジオ" },
+      { emoji: "📓", hira: "のーと", kata: "ノート" },
+      { emoji: "✏️", hira: "ぺん", kata: "ペン" },
+      { emoji: "🧹", hira: "けしごむ", kata: "ケシゴム" },
+      { emoji: "✂️", hira: "はさみ", kata: "ハサミ" },
+      { emoji: "🥤", hira: "こっぷ", kata: "コップ" },
+      { emoji: "🍽️", hira: "さら", kata: "サラ" },
+      { emoji: "🥄", hira: "すぷーん", kata: "スプーン" },
+      { emoji: "🍴", hira: "ふぉーく", kata: "フォーク" },
+      { emoji: "🔪", hira: "ないふ", kata: "ナイフ" },
+      { emoji: "⏰", hira: "とけい", kata: "トケイ" },
+      { emoji: "👓", hira: "めがね", kata: "メガネ" },
+      { emoji: "☂️", hira: "かさ", kata: "カサ" },
+      { emoji: "👟", hira: "くつ", kata: "クツ" },
+      { emoji: "🧦", hira: "くつした", kata: "クツシタ" },
+      { emoji: "🧢", hira: "ぼうし", kata: "ボウシ" },
+      { emoji: "👕", hira: "しゃつ", kata: "シャツ" },
+      { emoji: "👖", hira: "ずぼん", kata: "ズボン" },
+      { emoji: "👗", hira: "すかーと", kata: "スカート" },
+      { emoji: "👜", hira: "ばっぐ", kata: "バッグ" },
+      { emoji: "📖", hira: "ほん", kata: "ホン" },
+      { emoji: "🪑", hira: "つくえ", kata: "ツクエ" },
+      { emoji: "🪑", hira: "いす", kata: "イス" },
+      { emoji: "🛏️", hira: "べっど", kata: "ベッド" },
+      { emoji: "🚪", hira: "どあ", kata: "ドア" },
+      { emoji: "🪟", hira: "まど", kata: "マド" },
+      { emoji: "🌸", hira: "はな", kata: "ハナ" },
+      { emoji: "🌳", hira: "き", kata: "キ" },
+      { emoji: "🌱", hira: "くさ", kata: "クサ" },
+      { emoji: "☁️", hira: "そら", kata: "ソラ" },
+      { emoji: "🌊", hira: "うみ", kata: "ウミ" },
+      { emoji: "⛰️", hira: "やま", kata: "ヤマ" },
+      { emoji: "🏞️", hira: "かわ", kata: "カワ" },
+      { emoji: "🌧️", hira: "あめ", kata: "アメ" },
+      { emoji: "❄️", hira: "ゆき", kata: "ユキ" },
+      { emoji: "💨", hira: "かぜ", kata: "カゼ" },
+      { emoji: "☀️", hira: "たいよう", kata: "タイヨウ" },
+      { emoji: "🌙", hira: "つき", kata: "ツキ" },
+      { emoji: "⭐", hira: "ほし", kata: "ホシ" },
+      { emoji: "🐟", hira: "さかな", kata: "サカナ" },
+      { emoji: "🐦", hira: "とり", kata: "トリ" },
+      { emoji: "🐛", hira: "むし", kata: "ムシ" },
+      { emoji: "🐸", hira: "かえる", kata: "カエル" },
+      { emoji: "🐢", hira: "かめ", kata: "カメ" },
+      { emoji: "🦀", hira: "かに", kata: "カニ" },
+      { emoji: "🦐", hira: "えび", kata: "エビ" },
+      { emoji: "🐚", hira: "かい", kata: "カイ" },
+      { emoji: "🐙", hira: "たこ", kata: "タコ" },
+      { emoji: "🦑", hira: "いか", kata: "イカ" },
+      { emoji: "🐳", hira: "くじら", kata: "クジラ" },
+      { emoji: "🦈", hira: "さめ", kata: "サメ" },
+      { emoji: "🐎", hira: "うま", kata: "ウマ" },
+      { emoji: "🐄", hira: "うし", kata: "ウシ" },
+      { emoji: "🐖", hira: "ぶた", kata: "ブタ" },
+      { emoji: "🐑", hira: "ひつじ", kata: "ヒツジ" },
+      { emoji: "🐐", hira: "やぎ", kata: "ヤギ" },
+      { emoji: "🐓", hira: "にわとり", kata: "ニワトリ" },
+      { emoji: "🌰", hira: "くり", kata: "クリ" },
+      { emoji: "柿", hira: "かき", kata: "カキ" },
+      { emoji: "🍑", hira: "もも", kata: "モモ" },
+      { emoji: "🍐", hira: "なし", kata: "ナシ" },
+      { emoji: "🍉", hira: "すいか", kata: "スイカ" },
+      { emoji: "🥒", hira: "きゅうり", kata: "キュウリ" },
+      { emoji: "🍅", hira: "とまと", kata: "トマト" },
+      { emoji: "🍆", hira: "なす", kata: "ナス" }
     ];
 
     let currentIndex = 0;
-    let canvasInstances = [];
-    let isDrawing = false;
+    let acquiredStamps = new Set(JSON.parse(localStorage.getItem('acquired_stamps') || '[]'));
+    let canvasStates = [];
 
-    // スタンプ帳の記憶（ローカルストレージに保存）
-    let collectedStamps = JSON.parse(localStorage.getItem('katakana_stamps') || '[]');
+    const startScreen = document.getElementById('start-screen');
+    const mainScreen = document.getElementById('main-screen');
+    const boxesWrapper = document.getElementById('boxes-wrapper');
+    const wordEmoji = document.getElementById('word-emoji');
+    const stampCount = document.getElementById('stamp-count');
+    const stampModal = document.getElementById('stamp-modal');
+    const stampGrid = document.getElementById('stamp-grid');
+    const resultOverlay = document.getElementById('result-overlay');
 
-    // Web Audio APIによる効果音作成
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    
-    function playSound(type) {
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
+    function init() {
+      updateStampCount();
 
-      const now = audioCtx.currentTime;
-
-      if (type === 'pop') {
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(400, now);
-        osc.frequency.exponentialRampToValueAtTime(800, now + 0.08);
-        gain.gain.setValueAtTime(0.3, now);
-        gain.gain.linearRampToValueAtTime(0.01, now + 0.08);
-        osc.start(now);
-        osc.stop(now + 0.08);
-      } else if (type === 'success') {
-        const freqs = [523.25, 659.25, 783.99, 1046.50];
-        freqs.forEach((f, i) => {
-          const o = audioCtx.createOscillator();
-          const g = audioCtx.createGain();
-          o.type = 'triangle';
-          o.frequency.setValueAtTime(f, now + i * 0.08);
-          g.connect(audioCtx.destination);
-          o.connect(g);
-          g.gain.setValueAtTime(0.2, now + i * 0.08);
-          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.3);
-          o.start(now + i * 0.08);
-          o.stop(now + i * 0.08 + 0.3);
-        });
-      } else if (type === 'click') {
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(300, now);
-        gain.gain.setValueAtTime(0.1, now);
-        gain.gain.linearRampToValueAtTime(0.01, now + 0.04);
-        osc.start(now);
-        osc.stop(now + 0.04);
-      }
+      document.getElementById('start-btn').onclick = goToMain;
+      document.getElementById('top-btn').onclick = goToStart;
+      document.getElementById('audio-btn').onclick = speakWord;
+      document.getElementById('clear-btn').onclick = clearAllCanvases;
+      document.getElementById('check-btn').onclick = checkAnswer;
+      document.getElementById('next-btn').onclick = nextWord;
+      document.getElementById('open-stamp-btn').onclick = openStampModal;
+      document.getElementById('close-stamp-btn').onclick = closeStampModal;
     }
 
-    // Web Speech API 音声読み上げ
-    function speakCurrentWord() {
-      const current = wordList[currentIndex];
-      speakWord(current.katakana);
+    function goToMain() {
+      startScreen.classList.remove('active');
+      mainScreen.classList.add('active');
+      loadWord(currentIndex);
     }
 
-    function speakWord(text) {
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-        const uttr = new SpeechSynthesisUtterance(text);
-        uttr.lang = 'ja-JP';
-        uttr.rate = 0.85;
-        window.speechSynthesis.speak(uttr);
-      }
+    function goToStart() {
+      mainScreen.classList.remove('active');
+      startScreen.classList.add('active');
     }
 
-    // アプリ初期化
-    window.onload = function() {
-      updateStampBadge();
-      loadProblem(currentIndex);
-    };
+    function loadWord(index) {
+      const currentWord = WORD_LIST[index];
+      wordEmoji.textContent = currentWord.emoji;
+      boxesWrapper.innerHTML = '';
+      canvasStates = [];
+      resultOverlay.classList.remove('show');
 
-    function updateStampBadge() {
-      document.getElementById('stamp-count-badge').textContent = `${collectedStamps.length} / ${wordList.length}`;
-    }
+      const hiraChars = splitChars(currentWord.hira);
+      const kataChars = splitChars(currentWord.kata);
 
-    // スタンプ帳モーダルの制御
-    function openStampModal() {
-      playSound('click');
-      const grid = document.getElementById('stamp-grid');
-      grid.innerHTML = '';
-
-      wordList.forEach((word) => {
-        const isCollected = collectedStamps.includes(word.katakana);
-        const item = document.createElement('div');
-        item.className = `flex items-center justify-center p-3 rounded-2xl border aspect-square transition ${
-          isCollected ? 'bg-white border-purple-300 shadow-sm' : 'bg-gray-100 border-gray-200 opacity-40'
-        }`;
-        
-        // カタカナのテキストを非表示にし、絵文字スタンプのみ表示
-        item.innerHTML = `
-          <span class="text-4xl filter drop-shadow-sm">${isCollected ? word.icon : '❓'}</span>
-        `;
-        grid.appendChild(item);
+      kataChars.forEach((char, idx) => {
+        const hiraChar = hiraChars[idx] || '';
+        createBox(char, hiraChar, idx);
       });
 
-      document.getElementById('stamp-modal').classList.remove('hidden');
+      setTimeout(speakWord, 300);
     }
 
-    function closeStampModal() {
-      playSound('click');
-      document.getElementById('stamp-modal').classList.add('hidden');
-    }
-
-    // 問題の読み込みとマス目構築
-    function loadProblem(index) {
-      const item = wordList[index];
-      document.getElementById('word-icon').textContent = item.icon;
-      document.getElementById('word-hiragana').textContent = item.hiragana;
-      document.getElementById('problem-progress').textContent = `もんだい ${index + 1} / ${wordList.length}`;
-
-      const container = document.getElementById('masu-container');
-      container.innerHTML = '';
-      canvasInstances = [];
-
-      const kataChars = item.katakana.split('');
-      const hiraChars = splitHiragana(item.hiragana, kataChars.length);
-
-      kataChars.forEach((kChar, idx) => {
-        const wrapper = document.createElement('div');
-        wrapper.className = 'flex flex-col items-center space-y-2 flex-shrink-0';
-
-        // 上部のひらがな表示
-        const hiraLabel = document.createElement('div');
-        hiraLabel.className = 'text-xl font-black text-amber-700 bg-white px-3 py-0.5 rounded-full border border-amber-300 shadow-sm';
-        hiraLabel.textContent = hiraChars[idx] || '';
-        wrapper.appendChild(hiraLabel);
-
-        // マス目領域
-        const masuBox = document.createElement('div');
-        masuBox.className = 'masu-box';
-        masuBox.innerHTML = `
-          <div class="masu-line-h"></div>
-          <div class="masu-line-v"></div>
-          <div class="room-number room-1">1</div>
-          <div class="room-number room-2">2</div>
-          <div class="room-number room-3">3</div>
-          <div class="room-number room-4">4</div>
-          <canvas id="canvas-${idx}" width="200" height="200"></canvas>
-        `;
-        wrapper.appendChild(masuBox);
-
-        // 下部のヒントボタン
-        const hintBtn = document.createElement('button');
-        hintBtn.className = 'bg-amber-400 hover:bg-amber-500 active:scale-95 text-white font-bold py-1.5 px-3 rounded-full text-xs shadow-md transition flex items-center space-x-1';
-        hintBtn.innerHTML = `<span>✨</span><span>ひんと💡</span>`;
-        hintBtn.onclick = () => animateAndFadeHint(idx, kChar);
-        wrapper.appendChild(hintBtn);
-
-        // 消去（マス個別に消す）ボタン
-        const clearBtn = document.createElement('button');
-        clearBtn.className = 'bg-gray-200 hover:bg-gray-300 active:scale-95 text-gray-600 font-bold py-1 px-2 rounded-full text-[10px] transition';
-        clearBtn.textContent = 'このマスをけす';
-        clearBtn.onclick = () => clearCanvas(idx);
-        wrapper.appendChild(clearBtn);
-
-        container.appendChild(wrapper);
-
-        // キャンバスコンテキストの設定
-        const cvs = masuBox.querySelector('canvas');
-        const ctx = cvs.getContext('2d');
-        
-        // 描き心地の設定
-        ctx.lineWidth = 14;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.strokeStyle = '#1e293b';
-
-        canvasInstances.push({ canvas: cvs, ctx: ctx, animId: null });
-
-        setupDrawingEvents(cvs, ctx);
-      });
-
-      // 自動音声再生
-      setTimeout(() => speakCurrentWord(), 400);
-    }
-
-    // ひらがな単語をマス数に分解
-    function splitHiragana(hiraStr, targetLength) {
-      if (hiraStr.length === targetLength) return hiraStr.split('');
-      const result = [];
-      let i = 0;
-      while (i < hiraStr.length) {
-        let char = hiraStr[i];
-        if (i + 1 < hiraStr.length && ['ぁ','ぃ','ぅ','ぇ','ぉ','ゃ','ゅ','ょ','っ'].includes(hiraStr[i+1])) {
-          char += hiraStr[i+1];
+    function splitChars(str) {
+      const chars = [];
+      for (let i = 0; i < str.length; i++) {
+        let char = str[i];
+        if (i + 1 < str.length && ['ゃ','ゅ','ょ','っ','ぁ','ぃ','ぅ','ぇ','ぉ','ャ','ュ','ョ','ッ','ァ','ィ','ゥ','ェ','ォ'].includes(str[i+1])) {
+          char += str[i+1];
           i++;
         }
-        result.push(char);
-        i++;
+        chars.push(char);
       }
-      return result;
+      return chars;
     }
 
-    // 手書き描画イベント（タッチ・マウス対応）
-    function setupDrawingEvents(canvas, ctx) {
+    function createBox(targetChar, hiraChar, idx) {
+      const col = document.createElement('div');
+      col.className = 'box-column';
+
+      const hiraLabel = document.createElement('div');
+      hiraLabel.className = 'hiragana-label';
+      hiraLabel.textContent = hiraChar;
+      col.appendChild(hiraLabel);
+
+      const container = document.createElement('div');
+      container.className = 'canvas-container';
+      container.innerHTML = `
+        <div class="grid-lines">
+          <div class="grid-line-v"></div>
+          <div class="grid-line-h"></div>
+          <div class="room-number r1">1</div>
+          <div class="room-number r2">2</div>
+          <div class="room-number r3">3</div>
+          <div class="room-number r4">4</div>
+        </div>
+        <canvas class="guide-canvas" width="160" height="160"></canvas>
+        <canvas class="draw-canvas" width="160" height="160"></canvas>
+      `;
+
+      const btnHint = document.createElement('button');
+      btnHint.className = 'btn-hint';
+      btnHint.innerHTML = '✨ かきじゅんヒント';
+      btnHint.onclick = () => playWritingAnimation(idx, targetChar);
+
+      col.appendChild(container);
+      col.appendChild(btnHint);
+      boxesWrapper.appendChild(col);
+
+      const drawCanvas = container.querySelector('.draw-canvas');
+      const guideCanvas = container.querySelector('.guide-canvas');
+      const ctx = drawCanvas.getContext('2d');
+      setupDrawing(drawCanvas, ctx);
+
+      canvasStates.push({
+        targetChar: targetChar,
+        drawCanvas: drawCanvas,
+        guideCanvas: guideCanvas,
+        ctx: ctx,
+        hasDrawn: false
+      });
+    }
+
+    function setupDrawing(canvas, ctx) {
+      let isDrawing = false;
+      ctx.lineWidth = 12;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.strokeStyle = '#2c3e50';
+
       function getPos(e) {
         const rect = canvas.getBoundingClientRect();
         const clientX = e.touches ? e.touches[0].clientX : e.clientX;
@@ -534,16 +758,15 @@
         };
       }
 
-      function startDraw(e) {
+      function start(e) {
         e.preventDefault();
         isDrawing = true;
         const pos = getPos(e);
         ctx.beginPath();
         ctx.moveTo(pos.x, pos.y);
-        playSound('pop');
       }
 
-      function moveDraw(e) {
+      function move(e) {
         if (!isDrawing) return;
         e.preventDefault();
         const pos = getPos(e);
@@ -551,157 +774,134 @@
         ctx.stroke();
       }
 
-      function endDraw() {
+      function stop(e) {
         if (isDrawing) {
           isDrawing = false;
-          ctx.closePath();
+          const state = canvasStates.find(s => s.drawCanvas === canvas);
+          if (state) state.hasDrawn = true;
         }
       }
 
-      canvas.addEventListener('mousedown', startDraw);
-      canvas.addEventListener('mousemove', moveDraw);
-      canvas.addEventListener('mouseup', endDraw);
-      canvas.addEventListener('mouseleave', endDraw);
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', stop);
 
-      canvas.addEventListener('touchstart', startDraw, { passive: false });
-      canvas.addEventListener('touchmove', moveDraw, { passive: false });
-      canvas.addEventListener('touchend', endDraw);
+      canvas.addEventListener('touchstart', start, { passive: false });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      canvas.addEventListener('touchend', stop);
     }
 
-    // 書き順アニメーション表示＆滑らか透過・消去演出
-    function animateAndFadeHint(index, char) {
-      playSound('click');
-      const item = canvasInstances[index];
-      if (item.animId) cancelAnimationFrame(item.animId);
+    function playWritingAnimation(idx, char) {
+      const state = canvasStates[idx];
+      const gCanvas = state.guideCanvas;
+      const gCtx = gCanvas.getContext('2d');
 
-      const ctx = item.ctx;
-      const w = item.canvas.width;
-      const h = item.canvas.height;
+      gCanvas.style.transition = 'none';
+      gCanvas.style.opacity = '1';
+      gCtx.clearRect(0, 0, 160, 160);
 
-      // 一旦キャンバスをリセット
-      ctx.clearRect(0, 0, w, h);
-
-      // お手本用描画キャンバス（裏でアニメーション）
-      const offCanvas = document.createElement('canvas');
-      offCanvas.width = w;
-      offCanvas.height = h;
-      const offCtx = offCanvas.getContext('2d');
-      offCtx.font = 'bold 130px "Kosugi Maru", sans-serif';
-      offCtx.textAlign = 'center';
-      offCtx.textBaseline = 'middle';
-      offCtx.fillStyle = '#f59e0b';
-      offCtx.fillText(char, w / 2, h / 2 + 10);
+      gCtx.font = 'bold 110px "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif';
+      gCtx.textAlign = 'center';
+      gCtx.textBaseline = 'middle';
+      gCtx.fillStyle = '#ff9ff3';
 
       let progress = 0;
-      let opacity = 1.0;
-      let phase = 'anim'; // 'anim' -> 'hold' -> 'fade'
+      function animate() {
+        progress += 0.04;
+        gCtx.clearRect(0, 0, 160, 160);
+        gCtx.globalAlpha = Math.min(progress, 1);
+        gCtx.fillText(char, 80, 88);
 
-      function step() {
-        ctx.clearRect(0, 0, w, h);
-
-        if (phase === 'anim') {
-          progress += 0.04;
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(0, 0, w * progress, h);
-          ctx.clip();
-          ctx.globalAlpha = 1.0;
-          ctx.drawImage(offCanvas, 0, 0);
-          ctx.restore();
-
-          if (progress >= 1.0) {
-            phase = 'hold';
-            setTimeout(() => { phase = 'fade'; }, 500);
-          }
-        } else if (phase === 'hold') {
-          ctx.globalAlpha = 1.0;
-          ctx.drawImage(offCanvas, 0, 0);
-        } else if (phase === 'fade') {
-          opacity -= 0.03;
-          if (opacity <= 0) {
-            ctx.clearRect(0, 0, w, h);
-            ctx.globalAlpha = 1.0;
-            // 元の描画設定に戻す
-            ctx.lineWidth = 14;
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
-            ctx.strokeStyle = '#1e293b';
-            return;
-          }
-          ctx.globalAlpha = opacity;
-          ctx.drawImage(offCanvas, 0, 0);
+        if (progress < 1) {
+          requestAnimationFrame(animate);
+        } else {
+          setTimeout(() => {
+            gCanvas.style.transition = 'opacity 1.5s ease-out';
+            gCanvas.style.opacity = '0';
+          }, 600);
         }
-
-        item.animId = requestAnimationFrame(step);
       }
-
-      step();
-    }
-
-    // キャンバス消去
-    function clearCanvas(index) {
-      playSound('pop');
-      const item = canvasInstances[index];
-      if (item.animId) cancelAnimationFrame(item.animId);
-      item.ctx.clearRect(0, 0, item.canvas.width, item.canvas.height);
-      item.ctx.globalAlpha = 1.0;
-      item.ctx.lineWidth = 14;
-      item.ctx.lineCap = 'round';
-      item.ctx.lineJoin = 'round';
-      item.ctx.strokeStyle = '#1e293b';
+      animate();
     }
 
     function clearAllCanvases() {
-      canvasInstances.forEach((_, idx) => clearCanvas(idx));
+      canvasStates.forEach(state => {
+        state.ctx.clearRect(0, 0, 160, 160);
+        state.hasDrawn = false;
+      });
     }
 
-    // 正解判定＆スタンプ追加
     function checkAnswer() {
-      let isAnyDrawn = false;
+      let allCorrect = true;
 
-      canvasInstances.forEach(item => {
-        const imgData = item.ctx.getImageData(0, 0, item.canvas.width, item.canvas.height);
-        const pixels = imgData.data;
-        let drawnPixels = 0;
+      canvasStates.forEach(state => {
+        const pixels = state.ctx.getImageData(0, 0, 160, 160).data;
+        let drawnPixelCount = 0;
         for (let i = 3; i < pixels.length; i += 4) {
-          if (pixels[i] > 0) drawnPixels++;
+          if (pixels[i] > 50) drawnPixelCount++;
         }
-        if (drawnPixels > 100) {
-          isAnyDrawn = true;
+
+        if (drawnPixelCount < 120) {
+          allCorrect = false;
         }
       });
 
-      if (!isAnyDrawn) {
-        speakWord("文字をかいてみてね！");
-        return;
+      if (allCorrect) {
+        showCorrectResult();
+      } else {
+        speakText("もう少し書いてみてね！");
       }
+    }
 
-      const currentWord = wordList[currentIndex];
+    function showCorrectResult() {
+      resultOverlay.classList.add('show');
+      speakText("すごい！せいかい！");
+      
+      acquiredStamps.add(currentIndex);
+      localStorage.setItem('acquired_stamps', JSON.stringify([...acquiredStamps]));
+      updateStampCount();
+    }
 
-      // スタンプをコレクションに追加
-      if (!collectedStamps.includes(currentWord.katakana)) {
-        collectedStamps.push(currentWord.katakana);
-        localStorage.setItem('katakana_stamps', JSON.stringify(collectedStamps));
-        updateStampBadge();
+    function nextWord() {
+      currentIndex = (currentIndex + 1) % WORD_LIST.length;
+      loadWord(currentIndex);
+    }
+
+    function updateStampCount() {
+      stampCount.textContent = `${acquiredStamps.size} / ${WORD_LIST.length}`;
+    }
+
+    function openStampModal() {
+      stampGrid.innerHTML = '';
+      WORD_LIST.forEach((word, idx) => {
+        const item = document.createElement('div');
+        const isAcquired = acquiredStamps.has(idx);
+        item.className = `stamp-item ${isAcquired ? 'acquired' : 'locked'}`;
+        item.textContent = word.emoji;
+        stampGrid.appendChild(item);
+      });
+      stampModal.classList.add('show');
+    }
+
+    function closeStampModal() {
+      stampModal.classList.remove('show');
+    }
+
+    function speakWord() {
+      speakText(WORD_LIST[currentIndex].kata);
+    }
+
+    function speakText(text) {
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const uttr = new SpeechSynthesisUtterance(text);
+        uttr.lang = 'ja-JP';
+        uttr.rate = 0.85;
+        window.speechSynthesis.speak(uttr);
       }
-
-      document.getElementById('earned-stamp-preview').textContent = currentWord.icon;
-
-      playSound('success');
-      document.getElementById('success-overlay').classList.remove('hidden');
     }
 
-    function closeSuccessOverlay() {
-      document.getElementById('success-overlay').classList.add('hidden');
-    }
-
-    // 次の問題へ
-    function nextProblem() {
-      playSound('click');
-      closeSuccessOverlay();
-      currentIndex = (currentIndex + 1) % wordList.length;
-      loadProblem(currentIndex);
-    }
+    window.onload = init;
   </script>
 </body>
 </html>
