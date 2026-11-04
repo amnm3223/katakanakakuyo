@@ -35,7 +35,6 @@
       overflow-x: hidden;
     }
 
-    /* 画面切り替え用のクラス */
     .screen {
       width: 100%;
       max-width: 800px;
@@ -194,7 +193,6 @@
       justify-content: center;
     }
 
-    /* 横スクロールマス目コンテナ */
     .boxes-scroll-container {
       width: 100%;
       overflow-x: auto;
@@ -217,7 +215,6 @@
       gap: 6px;
     }
 
-    /* ひらがな表示 */
     .hiragana-label {
       font-size: 1.8rem;
       font-weight: bold;
@@ -231,7 +228,6 @@
       border-radius: 10px;
     }
 
-    /* カタカナ書き取りマス目（田の字） */
     .canvas-container {
       position: relative;
       width: 160px;
@@ -244,25 +240,19 @@
       overflow: hidden;
     }
 
-    /* 田の字 補助線と部屋番号 */
     .grid-lines {
       position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
+      top: 0; left: 0; width: 100%; height: 100%;
       pointer-events: none;
     }
 
     .grid-line-v {
-      position: absolute;
-      left: 50%; top: 0; bottom: 0;
+      position: absolute; left: 50%; top: 0; bottom: 0;
       border-left: 2px dashed var(--grid-line);
     }
 
     .grid-line-h {
-      position: absolute;
-      top: 50%; left: 0; right: 0;
+      position: absolute; top: 50%; left: 0; right: 0;
       border-top: 2px dashed var(--grid-line);
     }
 
@@ -287,14 +277,13 @@
     .guide-canvas {
       z-index: 2;
       pointer-events: none;
-      transition: opacity 1.5s ease-out;
+      transition: opacity 1s ease-out;
     }
 
     .draw-canvas {
       z-index: 3;
     }
 
-    /* マス下ヒントボタン */
     .btn-hint {
       background: #fff3bf;
       border: 2px solid #ffd43b;
@@ -309,7 +298,6 @@
       gap: 4px;
     }
 
-    /* 下部アクションエリア */
     .action-area {
       display: flex;
       gap: 12px;
@@ -338,11 +326,10 @@
     .btn-check { background: linear-gradient(135deg, #ff6f61, #ff9ff3); color: white; }
     .btn-next { background: linear-gradient(135deg, #4ecdc4, #45aaf2); color: white; }
 
-    /* 正解オーバーレイ */
     .overlay-result {
       position: absolute;
       top: 0; left: 0; right: 0; bottom: 0;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       border-radius: 24px;
       display: flex;
       flex-direction: column;
@@ -370,6 +357,29 @@
       font-weight: bold;
       color: #ff4757;
       margin-top: -10px;
+    }
+
+    /* 不正解メッセージ用モーダル */
+    .toast-msg {
+      position: absolute;
+      bottom: 80px;
+      background: #ff4757;
+      color: white;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      box-shadow: 0 6px 20px rgba(255,71,87,0.4);
+      opacity: 0;
+      transform: translateY(20px);
+      transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    .toast-msg.show {
+      opacity: 1;
+      transform: translateY(0);
     }
 
     @keyframes pop {
@@ -467,7 +477,7 @@
 </head>
 <body>
 
-  <!-- 1. スタート画面 -->
+  <!-- スタート画面 -->
   <div class="screen active" id="start-screen">
     <div class="title-card">
       <div class="title-icon">✏️✨</div>
@@ -476,7 +486,7 @@
     </div>
   </div>
 
-  <!-- 2. メイン練習画面 -->
+  <!-- メイン練習画面 -->
   <div class="screen" id="main-screen">
     <header>
       <button class="btn-top" id="top-btn">🏠 とっぷ</button>
@@ -503,6 +513,10 @@
           <button class="btn-action btn-check" id="check-btn">⭕ できた！</button>
         </div>
 
+        <!-- 不正解トースト通知 -->
+        <div class="toast-msg" id="toast-msg">ざんねん！もういちどかこう！</div>
+
+        <!-- 正解表示 -->
         <div class="overlay-result" id="result-overlay">
           <div class="maru-mark">⭕</div>
           <div class="result-text">せいかい！</div>
@@ -512,7 +526,7 @@
     </main>
   </div>
 
-  <!-- スタンプ帳モーダル -->
+  <!-- スタンプ帳 -->
   <div class="modal" id="stamp-modal">
     <div class="modal-content">
       <div class="modal-header">
@@ -524,7 +538,6 @@
   </div>
 
   <script>
-    // 100種類のカタカナ単語データ
     const WORD_LIST = [
       { emoji: "🐱", hira: "ねこ", kata: "ネコ" },
       { emoji: "🐶", hira: "いぬ", kata: "イヌ" },
@@ -638,6 +651,7 @@
     const stampModal = document.getElementById('stamp-modal');
     const stampGrid = document.getElementById('stamp-grid');
     const resultOverlay = document.getElementById('result-overlay');
+    const toastMsg = document.getElementById('toast-msg');
 
     function init() {
       updateStampCount();
@@ -732,10 +746,22 @@
       const ctx = drawCanvas.getContext('2d');
       setupDrawing(drawCanvas, ctx);
 
+      // 正解判定用オフスクリーンキャンバスにお手本を描画
+      const refCanvas = document.createElement('canvas');
+      refCanvas.width = 160;
+      refCanvas.height = 160;
+      const refCtx = refCanvas.getContext('2d');
+      refCtx.font = 'bold 110px "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif';
+      refCtx.textAlign = 'center';
+      refCtx.textBaseline = 'middle';
+      refCtx.fillStyle = '#000000';
+      refCtx.fillText(targetChar, 80, 88);
+
       canvasStates.push({
         targetChar: targetChar,
         drawCanvas: drawCanvas,
         guideCanvas: guideCanvas,
+        refCanvas: refCanvas,
         ctx: ctx,
         hasDrawn: false
       });
@@ -743,7 +769,7 @@
 
     function setupDrawing(canvas, ctx) {
       let isDrawing = false;
-      ctx.lineWidth = 12;
+      ctx.lineWidth = 14;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
       ctx.strokeStyle = '#2c3e50';
@@ -824,6 +850,21 @@
       animate();
     }
 
+    // 自動で透過ガイドを表示する（なぞり書き誘導）
+    function showGuideForTracing(state) {
+      const gCanvas = state.guideCanvas;
+      const gCtx = gCanvas.getContext('2d');
+      gCanvas.style.transition = 'none';
+      gCtx.clearRect(0, 0, 160, 160);
+      gCtx.font = 'bold 110px "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif';
+      gCtx.textAlign = 'center';
+      gCtx.textBaseline = 'middle';
+      gCtx.fillStyle = '#ff9ff3';
+      gCtx.globalAlpha = 0.45; // なぞり書きしやすい薄さ
+      gCtx.fillText(state.targetChar, 80, 88);
+      gCanvas.style.opacity = '1';
+    }
+
     function clearAllCanvases() {
       canvasStates.forEach(state => {
         state.ctx.clearRect(0, 0, 160, 160);
@@ -831,26 +872,60 @@
       });
     }
 
+    // ピクセル一致度の比較による判定
     function checkAnswer() {
       let allCorrect = true;
 
       canvasStates.forEach(state => {
-        const pixels = state.ctx.getImageData(0, 0, 160, 160).data;
-        let drawnPixelCount = 0;
-        for (let i = 3; i < pixels.length; i += 4) {
-          if (pixels[i] > 50) drawnPixelCount++;
+        const drawPixels = state.ctx.getImageData(0, 0, 160, 160).data;
+        const refCtx = state.refCanvas.getContext('2d');
+        const refPixels = refCtx.getImageData(0, 0, 160, 160).data;
+
+        let totalUserPixels = 0;
+        let matchedPixels = 0;
+        let totalRefPixels = 0;
+
+        for (let i = 0; i < drawPixels.length; i += 4) {
+          const userAlpha = drawPixels[i + 3];
+          const refAlpha = refPixels[i + 3];
+
+          if (refAlpha > 50) totalRefPixels++;
+          if (userAlpha > 50) {
+            totalUserPixels++;
+            if (refAlpha > 50) {
+              matchedPixels++;
+            }
+          }
         }
 
-        if (drawnPixelCount < 120) {
+        // 判定条件：
+        // 1. お手本の線の上に正しく乗っているか（被り率 55% 以上）
+        // 2. お手本と関係ない落書きをしていないか（ユーザーの描画全体のうち 45% 以上がお手本枠内）
+        const recall = totalRefPixels > 0 ? (matchedPixels / totalRefPixels) : 0;
+        const precision = totalUserPixels > 0 ? (matchedPixels / totalUserPixels) : 0;
+
+        if (recall < 0.55 || precision < 0.45) {
           allCorrect = false;
+          // 間違えたマスをクリアして、ガイドを薄く表示する
+          state.ctx.clearRect(0, 0, 160, 160);
+          state.hasDrawn = false;
+          showGuideForTracing(state);
         }
       });
 
       if (allCorrect) {
         showCorrectResult();
       } else {
-        speakText("もう少し書いてみてね！");
+        showIncorrectResult();
       }
+    }
+
+    function showIncorrectResult() {
+      toastMsg.classList.add('show');
+      speakText("ざんねん！もういちどかこう！");
+      setTimeout(() => {
+        toastMsg.classList.remove('show');
+      }, 2500);
     }
 
     function showCorrectResult() {
