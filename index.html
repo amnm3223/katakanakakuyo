@@ -639,6 +639,8 @@
       { emoji: "🍆", hira: "なす", kata: "ナス" }
     ];
 
+    const SMALL_CHARS = ['ゃ','ゅ','ょ','っ','ぁ','ぃ','ぅ','ぇ','ぉ','ャ','ュ','ョ','ッ','ァ','ィ','ゥ','ェ','ォ'];
+
     let currentIndex = 0;
     let acquiredStamps = new Set(JSON.parse(localStorage.getItem('acquired_stamps') || '[]'));
     let canvasStates = [];
@@ -684,8 +686,9 @@
       canvasStates = [];
       resultOverlay.classList.remove('show');
 
-      const hiraChars = splitChars(currentWord.hira);
-      const kataChars = splitChars(currentWord.kata);
+      // 1文字ずつ分割してそれぞれのマスを作る
+      const hiraChars = Array.from(currentWord.hira);
+      const kataChars = Array.from(currentWord.kata);
 
       kataChars.forEach((char, idx) => {
         const hiraChar = hiraChars[idx] || '';
@@ -695,17 +698,20 @@
       setTimeout(speakWord, 300);
     }
 
-    function splitChars(str) {
-      const chars = [];
-      for (let i = 0; i < str.length; i++) {
-        let char = str[i];
-        if (i + 1 < str.length && ['ゃ','ゅ','ょ','っ','ぁ','ぃ','ぅ','ぇ','ぉ','ャ','ュ','ョ','ッ','ァ','ィ','ゥ','ェ','ォ'].includes(str[i+1])) {
-          char += str[i+1];
-          i++;
-        }
-        chars.push(char);
+    // お手本・ガイド文字をキャンバスに描画する共通関数（小書き文字の位置も調整）
+    function drawTargetChar(ctx, char) {
+      const isSmall = SMALL_CHARS.includes(char);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      if (isSmall) {
+        // 小さい文字（ッ・ャなど）は左下の部屋（3の部屋）寄りに少し小さく配置
+        ctx.font = 'bold 80px "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif';
+        ctx.fillText(char, 56, 108);
+      } else {
+        ctx.font = 'bold 110px "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif';
+        ctx.fillText(char, 80, 88);
       }
-      return chars;
     }
 
     function createBox(targetChar, hiraChar, idx) {
@@ -751,11 +757,8 @@
       refCanvas.width = 160;
       refCanvas.height = 160;
       const refCtx = refCanvas.getContext('2d');
-      refCtx.font = 'bold 110px "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif';
-      refCtx.textAlign = 'center';
-      refCtx.textBaseline = 'middle';
       refCtx.fillStyle = '#000000';
-      refCtx.fillText(targetChar, 80, 88);
+      drawTargetChar(refCtx, targetChar);
 
       canvasStates.push({
         targetChar: targetChar,
@@ -825,10 +828,6 @@
       gCanvas.style.transition = 'none';
       gCanvas.style.opacity = '1';
       gCtx.clearRect(0, 0, 160, 160);
-
-      gCtx.font = 'bold 110px "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif';
-      gCtx.textAlign = 'center';
-      gCtx.textBaseline = 'middle';
       gCtx.fillStyle = '#ff9ff3';
 
       let progress = 0;
@@ -836,7 +835,7 @@
         progress += 0.04;
         gCtx.clearRect(0, 0, 160, 160);
         gCtx.globalAlpha = Math.min(progress, 1);
-        gCtx.fillText(char, 80, 88);
+        drawTargetChar(gCtx, char);
 
         if (progress < 1) {
           requestAnimationFrame(animate);
@@ -856,12 +855,9 @@
       const gCtx = gCanvas.getContext('2d');
       gCanvas.style.transition = 'none';
       gCtx.clearRect(0, 0, 160, 160);
-      gCtx.font = 'bold 110px "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif';
-      gCtx.textAlign = 'center';
-      gCtx.textBaseline = 'middle';
       gCtx.fillStyle = '#ff9ff3';
-      gCtx.globalAlpha = 0.45; // なぞり書きしやすい薄さ
-      gCtx.fillText(state.targetChar, 80, 88);
+      gCtx.globalAlpha = 0.45;
+      drawTargetChar(gCtx, state.targetChar);
       gCanvas.style.opacity = '1';
     }
 
@@ -898,15 +894,11 @@
           }
         }
 
-        // 判定条件：
-        // 1. お手本の線の上に正しく乗っているか（被り率 55% 以上）
-        // 2. お手本と関係ない落書きをしていないか（ユーザーの描画全体のうち 45% 以上がお手本枠内）
         const recall = totalRefPixels > 0 ? (matchedPixels / totalRefPixels) : 0;
         const precision = totalUserPixels > 0 ? (matchedPixels / totalUserPixels) : 0;
 
         if (recall < 0.55 || precision < 0.45) {
           allCorrect = false;
-          // 間違えたマスをクリアして、ガイドを薄く表示する
           state.ctx.clearRect(0, 0, 160, 160);
           state.hasDrawn = false;
           showGuideForTracing(state);
